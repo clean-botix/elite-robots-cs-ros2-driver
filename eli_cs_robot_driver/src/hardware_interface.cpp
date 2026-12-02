@@ -791,7 +791,26 @@ hardware_interface::return_type EliteCSPositionHardwareInterface::read(const rcl
     joint_positions_fresh_ = false;
     if (!rtsi_reconnecting_.load() && rtsi_interface_) {
         try {
+            // A late RTSI package must not stall the control loop. The last state stays valid for a short time.
+            const auto now_rtsi = std::chrono::steady_clock::now();
+            const bool state_recent =
+                last_rtsi_receive_time_ != std::chrono::steady_clock::time_point{} &&
+                std::chrono::duration<double>(now_rtsi - last_rtsi_receive_time_).count() < kRtsiReuseLimitSeconds;
+            if (state_recent && !rtsi_interface_->isReadAvailable()) {
+                ++rtsi_reused_cycles_;
+                if (std::chrono::duration<double>(now_rtsi - rtsi_reuse_log_time_).count() >= kLogThrottleSeconds) {
+                    RCLCPP_INFO(rclcpp::get_logger("EliteCSPositionHardwareInterface"),
+                                "RTSI late: %lu cycle(s) reused the last state in the last %.0f s",
+                                static_cast<unsigned long>(rtsi_reused_cycles_), kLogThrottleSeconds);
+                    rtsi_reused_cycles_ = 0;
+                    rtsi_reuse_log_time_ = now_rtsi;
+                }
+                return hardware_interface::return_type::OK;
+            }
             recv_ok = rtsi_interface_->receiveData(rtsi_out_recipe_, true);
+            if (recv_ok) {
+                last_rtsi_receive_time_ = std::chrono::steady_clock::now();
+            }
         } catch (const std::exception& e) {
             auto now = std::chrono::steady_clock::now();
             if (std::chrono::duration<double>(now - reconnect_log_time_).count() >= kLogThrottleSeconds) {

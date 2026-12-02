@@ -114,6 +114,11 @@ protected:
     // True when this cycle's read() received a fresh RTSI frame. write() consumes
     // command_reset_pending_ only then, so a reset never uses a pose from before a dropout.
     bool joint_positions_fresh_{ false };
+    // read() reuses the last RTSI state up to this age while no whole package is buffered.
+    static constexpr double kRtsiReuseLimitSeconds = 0.5;
+    std::chrono::steady_clock::time_point last_rtsi_receive_time_{};
+    std::chrono::steady_clock::time_point rtsi_reuse_log_time_{};
+    uint64_t rtsi_reused_cycles_{0};
     // Standard throttle interval (s) for all repeated log messages. One log per this many
     // seconds prevents flooding during extended connection outages or write failures.
     static constexpr double kLogThrottleSeconds = 10.0;
