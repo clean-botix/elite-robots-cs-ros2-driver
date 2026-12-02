@@ -27,6 +27,8 @@
 #include <Elite/EliteDriver.hpp>
 #include <Elite/RtsiClientInterface.hpp>
 
+#include "eli_cs_robot_driver/rtsi_reuse_stats.hpp"
+
 namespace ELITE_CS_ROBOT_ROS_DRIVER {
 
 // Other command mode
@@ -114,11 +116,18 @@ protected:
     // True when this cycle's read() received a fresh RTSI frame. write() consumes
     // command_reset_pending_ only then, so a reset never uses a pose from before a dropout.
     bool joint_positions_fresh_{ false };
-    // read() reuses the last RTSI state up to this age while no whole package is buffered.
+    // read() reuses the last RTSI state up to this age while no whole data package is buffered,
+    // so a late package doesn't stall the control loop. Past it, read() waits on the socket
+    // again: a package that arrives within the SDK's receive timeout (1 s) is read normally;
+    // if none does, the read throws, the SDK drops the socket and reconnection is armed. These times are
+    // steady_clock on purpose: they measure the age of the arm's network data, which is wall
+    // time even when ROS time is simulated, and steady_clock is a lock-free call on the
+    // realtime thread. The rest of this file times its reconnects the same way.
     static constexpr double kRtsiReuseLimitSeconds = 0.5;
     std::chrono::steady_clock::time_point last_rtsi_receive_time_{};
-    std::chrono::steady_clock::time_point rtsi_reuse_log_time_{};
-    uint64_t rtsi_reused_cycles_{0};
+    // Opened by the first reused cycle after a report; the report comes kLogThrottleSeconds later.
+    std::chrono::steady_clock::time_point rtsi_reuse_window_start_{};
+    RtsiReuseStats rtsi_reuse_stats_{};
     // Standard throttle interval (s) for all repeated log messages. One log per this many
     // seconds prevents flooding during extended connection outages or write failures.
     static constexpr double kLogThrottleSeconds = 10.0;

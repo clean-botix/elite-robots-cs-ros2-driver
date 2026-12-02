@@ -251,6 +251,11 @@ if(BUILD_TESTING)
   ament_add_gtest(test_rt_timebase test/test_rt_timebase.cpp src/rt_timebase.cpp)
   target_include_directories(test_rt_timebase PRIVATE include)
 
+  # Unit tests for RtsiReuseStats (rtsi_reuse_stats.hpp): the count of control
+  # cycles that reused the last RTSI state, and the longest run of them.
+  ament_add_gtest(test_rtsi_reuse_stats test/test_rtsi_reuse_stats.cpp)
+  target_include_directories(test_rtsi_reuse_stats PRIVATE include)
+
   # Regression test for elite_control.launch.py's bool-typed launch parameters.
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_elite_control_launch test/test_elite_control_launch.py)
