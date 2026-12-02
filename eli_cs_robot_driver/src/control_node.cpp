@@ -316,8 +316,8 @@ int main(int argc, char** argv) {
                 // The measured period is the raw-clock gap between wake-ups: the
                 // real dt the controllers experienced, immune to wall-clock steps
                 // and NTP slew.
-                // The controller manager receives it clamped to [0, 10 x period]
-                // so a stall never feeds a multi-second dt into an integrator; the
+                // The controller manager receives it clamped to [0, 2 x period]
+                // so a stall delays a trajectory instead of jumping it ahead; the
                 // clamp is counted with the overruns.
                 const int64_t wake_gap_ns = rttb::diff_ns(wake, previous_wake);
                 previous_wake = wake;

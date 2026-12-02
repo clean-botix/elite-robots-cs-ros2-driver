@@ -250,9 +250,15 @@ TEST(ClampMeasuredPeriod, NominalAndModeratelyLateValuesPassThrough) {
     EXPECT_FALSE(p.clamped);  // the bound itself is allowed
 }
 
-TEST(ClampMeasuredPeriod, AStallIsClampedToTenPeriods) {
-    const auto p = tb::clamp_measured_period(900 * kMs, kPeriod50Hz);  // the incident's 0.9 s
-    EXPECT_EQ(p.ns, 200 * kMs);
+TEST(ClampMeasuredPeriod, AStallIsClampedToTwoPeriods) {
+    const auto p = tb::clamp_measured_period(900 * kMs, kPeriod50Hz);
+    EXPECT_EQ(p.ns, 40 * kMs);
+    EXPECT_TRUE(p.clamped);
+}
+
+TEST(ClampMeasuredPeriod, AShortStallAt100HzAdvancesTheControllersTwoPeriods) {
+    const auto p = tb::clamp_measured_period(64 * kMs, 10 * kMs);
+    EXPECT_EQ(p.ns, 20 * kMs);
     EXPECT_TRUE(p.clamped);
 }
 
