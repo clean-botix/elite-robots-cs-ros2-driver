@@ -51,6 +51,10 @@ inline constexpr int64_t kNsPerUs = 1'000;
 // Any measured period above this multiple of the nominal period is handed to
 // the controller manager clamped (see clamp_measured_period). Integrators in
 // the controllers must not see a multi-second dt after a stall.
+// The clamp doesn't delay a trajectory: trajectory controllers sample by the
+// time they are handed, not by adding up dt, so after a stall they still jump
+// to where the trajectory should be by then. Keeping the loop from stalling is
+// what prevents that jump (see the hardware interface's read()).
 inline constexpr int64_t kMaxMeasuredPeriods = 10;
 
 // Default for the rt_timebase.report_interval_sec parameter: how often the
