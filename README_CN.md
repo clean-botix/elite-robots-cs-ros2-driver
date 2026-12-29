@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **此分支仓库已停止使用。** Clean-Botix 现在在 `clean-botix/moveit` 仓库的 `src/external_dependencies/Elite_Robots_CS_ROS2_Driver` 目录中维护此代码。从这里复制的最后一个提交是 `3f86f5370df9bcd48e9e28169f01c54771d587a5`。
+>
+> 如需官方原版，请参阅 Elite 官方仓库：[Elite-Robots/Elite_Robots_CS_ROS2_Driver](https://github.com/Elite-Robots/Elite_Robots_CS_ROS2_Driver)。
+
 [英文](./README.md)
 
 # Elite CS Robot Ros2 Driver
