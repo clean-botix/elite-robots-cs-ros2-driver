@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This fork is no longer in use.** Clean-Botix now maintains this code in the `clean-botix/moveit` repository, under `src/external_dependencies/Elite_Robots_CS_ROS2_Driver`. The last commit copied from here is `3f86f5370df9bcd48e9e28169f01c54771d587a5`.
+>
+> For the stock version, see Elite's official repository: [Elite-Robots/Elite_Robots_CS_ROS2_Driver](https://github.com/Elite-Robots/Elite_Robots_CS_ROS2_Driver).
+
 [中文](./README_CN.md)
 
 # Elite CS Robot Ros2 Driver
